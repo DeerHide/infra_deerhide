@@ -150,3 +150,54 @@
     log_driver: json-file
   become: true
   no_log: true
+
+# T2 backup buckets. Runs from the controller against the public S3 endpoint
+# with the vaulted admin key, so the admin key never lands on a cluster.
+- name: Wait for SeaweedFS S3
+  ansible.builtin.uri:
+    url: "{{ seaweedfs_backup_endpoint }}/"
+    status_code: [200, 403]
+  register: svc_seaweedfs_s3_ready
+  until: svc_seaweedfs_s3_ready is succeeded
+  retries: 12
+  delay: 5
+  delegate_to: localhost
+  become: false
+  when: not ansible_check_mode
+
+- name: Create T2 backup buckets (versioned, object-locked)
+  amazon.aws.s3_bucket:
+    name: "{{ item }}"
+    endpoint_url: "{{ seaweedfs_backup_endpoint }}"
+    access_key: "{{ deerhide_seaweedfs_s3_access_key }}"
+    secret_key: "{{ deerhide_seaweedfs_s3_secret_key }}"
+    region: us-east-1
+    versioning: true
+    object_lock_enabled: true
+    object_lock_default_retention:
+      mode: GOVERNANCE
+      days: "{{ seaweedfs_backup_retention_days }}"
+    encryption: none
+    public_access: null
+    state: present
+  loop: "{{ seaweedfs_backup_buckets }}"
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Expire non-current T2 backup versions
+  community.aws.s3_lifecycle:
+    name: "{{ item }}"
+    endpoint_url: "{{ seaweedfs_backup_endpoint }}"
+    access_key: "{{ deerhide_seaweedfs_s3_access_key }}"
+    secret_key: "{{ deerhide_seaweedfs_s3_secret_key }}"
+    region: us-east-1
+    rule_id: noncurrent-expiry
+    prefix: ""
+    status: enabled
+    noncurrent_version_expiration_days: "{{ seaweedfs_backup_retention_days }}"
+    state: present
+  loop: "{{ seaweedfs_backup_buckets }}"
+  delegate_to: localhost
+  become: false
+  no_log: true

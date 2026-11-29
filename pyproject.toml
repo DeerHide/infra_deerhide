@@ -27,5 +27,6 @@ ansible = "^12.2.0"
 ansible-dev-tools = "^25.10.0"
 pre-commit = "^4.3.0"
 jmespath = "^1.0.1"
+boto3 = "^1.35"
 
 [tool.poetry.group.test.dependencies]

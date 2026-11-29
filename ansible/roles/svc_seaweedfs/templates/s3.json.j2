@@ -47,6 +47,23 @@
         "List",
         "Tagging"
       ]
-    }
+    }{% for identity in seaweedfs_backup_identities %},
+    {
+      "name": "{{ identity.name }}",
+      "credentials": [
+        {
+          "accessKey": "{{ lookup('vars', identity.key_prefix ~ '_access_key') }}",
+          "secretKey": "{{ lookup('vars', identity.key_prefix ~ '_secret_key') }}"
+        }
+      ],
+      "actions": [
+{% for bucket in identity.buckets %}
+        "Read:{{ bucket }}",
+        "Write:{{ bucket }}",
+        "List:{{ bucket }}"{{ "," if not loop.last else "" }}
+{% endfor %}
+      ]
+    }{% endfor %}
+
   ]
 }
