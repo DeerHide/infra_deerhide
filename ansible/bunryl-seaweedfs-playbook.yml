@@ -1,0 +1,9 @@
+---
+# code: language=ansible
+# SeaweedFS only, for changes that must not restart Traefik or MinIO.
+
+- name: Bunryl SeaweedFS
+  hosts:
+    - bunryl
+  roles:
+    - role: svc_seaweedfs

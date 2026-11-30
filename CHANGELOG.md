@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Bunryl SeaweedFS T2 backup targets for Velmios (TEST-317): eight
+  `velmios-t2-*` buckets, versioned and object-locked (GOVERNANCE, 30 d
+  default retention) with non-current versions expiring after 30 d, plus
+  four per-cluster, per-purpose writer identities scoped to Read/Write/List
+  on their own buckets (no Admin). Buckets are created from the controller
+  with the admin key, so it never lands on a cluster. New
+  `ansible/bunryl-seaweedfs-playbook.yml` applies only `svc_seaweedfs`.
+  Adds `boto3` for the `amazon.aws` / `community.aws` S3 modules.
 - Bunryl SeaweedFS (`svc_seaweedfs`) beside MinIO: S3 at
   `seaweedfs.bunryl.deerhide.run` / `s3.bunryl.deerhide.run`, admin at
   `console-seaweedfs.bunryl.deerhide.run`, CoreDNS hosts, vaulted admin +
@@ -84,6 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Bunryl SeaweedFS: raise `seaweedfs_volume_max` from 128 to 768 (1 GiB volumes, 768 GiB disk budget) and the server memory limit from 1G to 2G so the green+red staging copy fits.
 - `svc_netboot_xyz`: move the assets nginx off port `80` to `8081`
   (`netboot_xyz_assets_port`) to avoid colliding with Traefik now that
   the container shares the host network namespace.

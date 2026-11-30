@@ -18,9 +18,43 @@ seaweedfs_admin_port: 12535
 seaweedfs_admin_user: admin
 seaweedfs_s3_identity_name: admin
 
-# ponytail: 128 x 1GiB volumes. The image entrypoint pins
+# ponytail: volume size stays 1GiB. The image entrypoint pins
 # master.volumeSizeLimitMB=1024 when the command starts with `server`.
-# Raise seaweedfs_volume_max if a staging copy does not fit.
-seaweedfs_volume_max: "128"
-seaweedfs_memory_limit: "1G"
+# 768 covers the green+red staging copy (~293 GiB) plus the 7 volumes
+# SeaweedFS grabs for each new collection. Disk budget is 768 GiB.
+# Ceiling: a collection reports "no free volumes left". Raise the max.
+seaweedfs_volume_max: "768"
+seaweedfs_memory_limit: "2G"
 seaweedfs_admin_memory_limit: "256M"
+
+# Velmios T2 backup targets (laelidona/velmios-openspec change
+# production-backup-strategy). Every bucket is versioned and object-locked
+# (GOVERNANCE, default retention below) and expires non-current versions
+# after the same number of days. Backup writers get Read/Write/List on their
+# own buckets only, never Admin: a leaked writer key can add delete markers
+# but cannot remove a locked version or bypass retention.
+# Keep these buckets on /volume1 (RAID5); /volume2 is a single disk.
+seaweedfs_backup_retention_days: 30
+seaweedfs_backup_endpoint: "https://{{ seaweedfs_s3_host }}"
+seaweedfs_backup_identities:
+  - name: velmios-green-stg-backup
+    key_prefix: deerhide_seaweedfs_backup_green_stg
+    buckets:
+      - velmios-t2-stg-objects
+      - velmios-t2-stg-pgbackrest
+      - velmios-t2-stg-dumps
+  - name: velmios-green-prd-backup
+    key_prefix: deerhide_seaweedfs_backup_green_prd
+    buckets:
+      - velmios-t2-prd-objects
+      - velmios-t2-prd-pgbackrest
+      - velmios-t2-prd-dumps
+  - name: velmios-green-platform-backup
+    key_prefix: deerhide_seaweedfs_backup_green_platform
+    buckets:
+      - velmios-t2-platform-green
+  - name: velmios-red-platform-backup
+    key_prefix: deerhide_seaweedfs_backup_red_platform
+    buckets:
+      - velmios-t2-platform-red
+seaweedfs_backup_buckets: "{{ seaweedfs_backup_identities | map(attribute='buckets') | flatten }}"
