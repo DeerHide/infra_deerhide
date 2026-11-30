@@ -58,3 +58,22 @@ seaweedfs_backup_identities:
     buckets:
       - velmios-t2-platform-red
 seaweedfs_backup_buckets: "{{ seaweedfs_backup_identities | map(attribute='buckets') | flatten }}"
+
+# Current-version expiry for dated dumps (production-backup-strategy, owner
+# decision 2026-11-30: keep T2 backups 30 days). A version expired here
+# becomes non-current and is removed after another
+# seaweedfs_backup_retention_days, so disk is freed after about 60 days.
+# Never list pgBackRest repos (pgBackRest owns their retention), the
+# *-objects copies or pulumi-state/: age-based deletion would corrupt them
+# or drop data that is never rewritten.
+seaweedfs_backup_expiry_days: 30
+seaweedfs_backup_expiry:
+  - {bucket: velmios-t2-stg-dumps, prefix: ""}
+  - {bucket: velmios-t2-prd-dumps, prefix: ""}
+  - {bucket: velmios-t2-platform-green, prefix: ""}
+  - {bucket: velmios-t2-platform-red, prefix: vault/}
+  - {bucket: velmios-t2-platform-red, prefix: sealed-secrets/}
+  - {bucket: velmios-t2-platform-red, prefix: seaweedfs/}
+  - {bucket: velmios-t2-platform-red, prefix: harbor-db/}
+  - {bucket: velmios-t2-platform-red, prefix: talos-etcd/}
+seaweedfs_worker_memory_limit: "256M"
