@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Close the unauthenticated Traefik API (TEST-521): `api.insecure` is now
+  false, port 8080 is no longer published, and the dashboard router on
+  websecure is removed because the repo has no auth middleware or credential
+  source to protect it with.
 - LAN CoreDNS on melissa now forwards the `velmios.io` apex upstream
   (TEST-500). The etcd plugin answered the apex with every internal LB IP
   published under the zone, so `https://velmios.io` failed on the LAN while

@@ -21,6 +21,7 @@ providers:
   {{ traefik_file_provider_config | indent(2) }}
 {% endif %}
 
-# API and dashboard configuration
+# API and dashboard are disabled: no entrypoint serves them (TEST-521)
 api:
-  insecure: true
+  insecure: false
+  dashboard: false
