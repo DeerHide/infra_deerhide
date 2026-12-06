@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- etcd PKI script (TEST-518): CA now ECDSA P-256 valid 1095 days (was
+  RSA-4096, 3650); leaves are ECDSA P-256 without `keyEncipherment`.
+  `scripts/gen_etcd_pki.sh` gains `ROTATE=leaves|ca` modes (CA rotation keeps
+  the old CA in a `ca-bundle.pem` for a two-phase rollout), refuses leaves
+  that outlive the CA and verifies the chain. The scripted rotation runbook,
+  including the SOPS hand-off, is in `docs/CORE_DNS_AND_ETCD.md`. Nothing is
+  rotated until an operator runs it.
+
 ### Fixed
 
 - LAN CoreDNS on melissa now forwards the `velmios.io` apex upstream

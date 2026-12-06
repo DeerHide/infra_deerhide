@@ -46,8 +46,8 @@ ls tmp/etcd-pki/
 ```
 
 Outputs land in `tmp/etcd-pki/` (gitignored, `chmod 700`). Re-running the
-script keeps the existing CA but reissues every leaf if you delete them
-first.
+script without `ROTATE` keeps everything that already exists; use
+`ROTATE=leaves` or `ROTATE=ca` (see the rotation runbook).
 
 ### Vaulting the deerhide-side material
 
@@ -85,9 +85,21 @@ tmp/etcd-pki/extdns-red-client.pem      tmp/etcd-pki/extdns-red-client-key.pem
 tmp/etcd-pki/extdns-green-client.pem    tmp/etcd-pki/extdns-green-client-key.pem
 ```
 
-In the velmios repo, paste them into the SOPS source
-`secrets/external-dns/etcd-client.sops.yaml` and re-seal per cluster
-with `secrets/scripts/seal.sh red` and `... green`. See that repo's
+In the velmios-infrastructure repo, put them into the SOPS sources
+`secrets/external-dns/etcd-client.red.sops.yaml` and
+`secrets/external-dns/etcd-client.green.sops.yaml` (`ca.crt`, `tls.crt`,
+`tls.key`; the CA, or `ca-bundle.pem` during a CA rotation, is shared by
+both clusters, the leaf differs per cluster):
+
+```bash
+secrets/scripts/edit.sh external-dns/etcd-client.red.sops.yaml     # paste red cert + key
+secrets/scripts/edit.sh external-dns/etcd-client.green.sops.yaml   # paste green cert + key
+secrets/scripts/seal.sh red   secrets/external-dns/etcd-client.red.sops.yaml
+secrets/scripts/seal.sh green secrets/external-dns/etcd-client.green.sops.yaml
+```
+
+Commit the SOPS sources and the sealed files together in one
+velmios-infrastructure PR. See that repo's
 [`secrets/external-dns/README.md`](../../laelidona/velmios-infrastructure/secrets/external-dns/README.md)
 (if present) or the platform README. The Argo CD `sealed-secrets`
 ApplicationSet reconciles the result.
@@ -98,15 +110,72 @@ ApplicationSet reconciles the result.
 rm -rf tmp/etcd-pki
 ```
 
-## Rotation
+## Rotation runbook
 
-1. Delete the leaf cert(s) you want to rotate from `tmp/etcd-pki/` and
-   re-run `./scripts/gen_etcd_pki.sh` (CA is preserved when `ca-key.pem`
-   is still present).
-2. Re-vault the changed deerhide variables and reseal the changed
-   external-dns secrets in velmios.
-3. Re-apply the playbook on `melissa` and re-sync the affected Argo CD
-   apps.
+Key material: ECDSA P-256 everywhere (CA and leaves), leaves with
+`keyUsage = digitalSignature` only (no `keyEncipherment`). Lifetimes: CA
+1095 days (3 years), leaves 825 days. etcd 3.5 and the Go clients accept
+ECDSA P-256 for server and client auth. A later switch to a post-quantum
+signature algorithm becomes a routine rotation of this kind: change
+`KEY_ALG` / the key generation in the script, then run the CA rotation
+below.
 
-To rotate the CA, delete the whole `tmp/etcd-pki/` directory, regenerate
-everything, and re-vault / re-seal all five entries on each side.
+The existing CA (RSA-4096, 10 years) stays valid until you rotate it with
+`ROTATE=ca`; the new lifetime only applies to a freshly generated CA. The
+script refuses to issue a leaf that would outlive the CA.
+
+Calendar: rotate leaves about 60 days before they expire (825 days) and
+the CA about 6 months before it expires (1095 days). The script prints
+every expiry date. Check live certs any time:
+
+```bash
+openssl s_client -connect 192.168.60.188:2379 </dev/null 2>/dev/null | openssl x509 -noout -enddate
+```
+
+### A. Routine leaf rotation (CA unchanged)
+
+Needs the CA key (`tmp/etcd-pki/ca-key.pem`) to be available on the
+operator machine. If it is not, restore it from the offline backup first.
+
+1. Reissue every leaf under the existing CA:
+   ```bash
+   ROTATE=leaves ./scripts/gen_etcd_pki.sh
+   ```
+2. Re-vault the deerhide side (`etcd_server_pem`, `etcd_server_key`,
+   `coredns_etcd_client_pem`, `coredns_etcd_client_key`; the table above
+   shows the source files) with `./scripts/encrypt_ansible-vault_file.sh`.
+3. Hand off to velmios-infrastructure (see next section): update
+   `secrets/external-dns/etcd-client.{red,green}.sops.yaml`, re-seal, merge.
+4. Apply on melissa: `cd ansible && ansible-playbook melissa-playbook.yml --limit melissa`
+   (recreates `svc_etcd` and `svc_coredns` with the new certs).
+5. Verify and clean up:
+   ```bash
+   openssl s_client -brief -connect 192.168.60.188:2379 -groups X25519MLKEM768 </dev/null
+   ```
+   then check external-dns logs on red and green, and `rm -rf tmp/etcd-pki`
+   (keep the CA key only in the offline backup).
+
+Client leaves can be rolled independently of the server leaf because the
+CA is unchanged, so the order of steps 3 and 4 does not matter.
+
+### B. CA rotation (zero-downtime, two phases)
+
+The script keeps the old CA and writes a bundle so every side trusts both
+CAs before any leaf changes.
+
+1. `ROTATE=ca ./scripts/gen_etcd_pki.sh` produces a new `ca.pem`, new
+   leaves, `ca-old.pem` and `ca-bundle.pem` (new CA + old CA).
+2. Phase 1, trust: roll out `ca-bundle.pem` as the trust anchor only.
+   Vault it as `etcd_ca_pem` and apply the melissa playbook (etcd and CoreDNS
+   now trust old and new). In velmios-infrastructure put `ca-bundle.pem` into
+   `ca.crt` of both SOPS sources, re-seal, merge, let Argo sync. Keep the old
+   leaves in place for this phase. Confirm external-dns and CoreDNS still work.
+3. Phase 2, leaves: vault the new `etcd-server*` / `coredns-client*` leaves,
+   put the new `extdns-{red,green}-client*` into the SOPS sources, re-seal,
+   merge, then apply the melissa playbook. Verify with the probe above.
+4. Phase 3, tidy: after a few days, replace the bundle by the new `ca.pem`
+   alone on both sides (same flow as phase 1) and delete `ca-old.pem` and
+   the old CA key.
+
+Rollback at any phase: re-vault / re-seal the previous files (the bundle
+contains the old CA, so old leaves keep working through phases 1 and 2).
