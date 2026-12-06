@@ -6,7 +6,7 @@
 - name: Pull portainer agent image
   community.docker.docker_image_pull:
     name: "portainer/agent"
-    tag: "latest"
+    tag: "{{ portainer_agent_docker_image_version }}"
     pull: always
     timeout: 10
     tls: true
@@ -16,7 +16,7 @@
 - name: Create a portainer agent container
   community.docker.docker_container:
     name: svc_portainer_agent
-    image: "portainer/agent:latest"
+    image: "portainer/agent:{{ portainer_agent_docker_image_version }}"
     state: started
     restart_policy: always
     ports: # Keep ports open for portainer access

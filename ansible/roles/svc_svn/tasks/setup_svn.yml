@@ -5,8 +5,7 @@
 
 - name: Pull svn image
   community.docker.docker_image_pull:
-    name: "{{ svn_docker_image_name }}"
-    tag: "{{ svn_docker_image_version }}"
+    name: "{{ svn_docker_image_name }}@{{ svn_docker_image_digest }}"
     pull: always
     timeout: 10
     tls: true
@@ -37,7 +36,7 @@
 - name: Create a SVN container
   community.docker.docker_container:
     name: svc_svn
-    image: "{{ svn_docker_image_name }}:{{ svn_docker_image_version }}"
+    image: "{{ svn_docker_image_name }}@{{ svn_docker_image_digest }}"
     state: started
     restart_policy: always
     ports:

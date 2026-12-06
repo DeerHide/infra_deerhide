@@ -7,6 +7,6 @@
 alloy_data_dir_name: svc_alloy_data
 alloy_data_dir: "{{ docker_volumes_dir }}/{{ alloy_data_dir_name }}"
 alloy_docker_image_name: grafana/alloy
-alloy_docker_image_version: latest
+alloy_docker_image_version: v1.16.1
 alloy_docker_volume_name: svc_alloy_data_volume
 alloy_port: "12345"

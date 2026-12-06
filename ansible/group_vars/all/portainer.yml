@@ -6,7 +6,8 @@
 portainer_data_dir_name: svc_portainer_data
 portainer_data_dir: "{{ docker_volumes_dir }}/{{ portainer_data_dir_name }}"
 portainer_docker_image_name: portainer/portainer-ce
-portainer_docker_image_version: latest
+portainer_docker_image_version: 2.39.9
+portainer_agent_docker_image_version: 2.39.9
 portainer_docker_volume_name: svc_portainer_data_volume
 portainer_port_http: "9000"
 portainer_port_https: "9443"
