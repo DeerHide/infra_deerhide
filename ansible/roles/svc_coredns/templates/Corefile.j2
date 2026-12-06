@@ -22,6 +22,13 @@
 # and hit the public velmios.io zone, while everything else keeps going through etcd.
 # TXT is intentionally forwarded too so SPF/DMARC/DKIM resolve on the LAN; the only
 # TXT records in etcd are external-dns ownership markers that nothing else queries.
+#
+# The apex `velmios.io` is also routed to the forwarder, for every qtype. The etcd
+# plugin answers a name with all records stored below it, so on the etcd path the
+# apex returned every internal LB IP published under velmios.io (red + green
+# gateways) instead of the public site, and https://velmios.io failed on the LAN.
+# Nothing publishes the apex into etcd on purpose; the public site lives on
+# Cloudflare. Subdomains keep resolving from etcd.
 
 deerhide.run {
     hosts {
@@ -58,7 +65,7 @@ deerhide.run {
 
 velmios.io {
     view velmios_io_public_types {
-        expr type() in ['MX', 'TXT', 'CAA', 'NAPTR', 'TLSA']
+        expr type() in ['MX', 'TXT', 'CAA', 'NAPTR', 'TLSA'] || name() == 'velmios.io.'
     }
     cache 30
     forward . 192.168.60.1

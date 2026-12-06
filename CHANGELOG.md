@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- LAN CoreDNS on melissa now forwards the `velmios.io` apex upstream
+  (TEST-500). The etcd plugin answered the apex with every internal LB IP
+  published under the zone, so `https://velmios.io` failed on the LAN while
+  `www.velmios.io` worked. Subdomains still resolve from etcd.
+
 ### Added
 
 - Bunryl SeaweedFS T2 backup targets for Velmios (TEST-317): eight
