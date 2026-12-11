@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Traefik ACME resolver `cloudflare` now requests EC256 certificates
+  (TEST-520) instead of the default RSA-4096. Existing certificates in
+  acme.json are replaced only at renewal or after acme.json is cleared.
+
 ### Fixed
 
 - LAN CoreDNS on melissa now forwards the `velmios.io` apex upstream
