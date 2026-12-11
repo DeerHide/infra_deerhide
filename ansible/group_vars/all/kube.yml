@@ -9,10 +9,10 @@ svc_kube_cilium_config_server_ip: 172.16.20.61
 svc_kube_cilium_config_server_dir: "{{ docker_volumes_dir }}/svc_kube_cilium_config_server"
 svc_kube_cilium_config_server_docker_volume_name: svc_kube_cilium_config_server_volume
 svc_kube_cilium_config_server_docker_container_name: svc_kube_cilium_config_server
-svc_kube_cilium_config_server_docker_image_name: httpd:latest
+svc_kube_cilium_config_server_docker_image_name: httpd:2.4.71
 #
 svc_kube_haproxy_config_server_ip: 172.16.20.62
 svc_kube_haproxy_config_server_dir: "{{ docker_volumes_dir }}/svc_kube_haproxy"
 svc_kube_haproxy_config_server_docker_volume_name: svc_kube_haproxy_volume
 svc_kube_haproxy_config_server_docker_container_name: svc_kube_haproxy
-svc_kube_haproxy_config_server_docker_image_name: haproxy:latest
+svc_kube_haproxy_config_server_docker_image_name: haproxy:3.5.0

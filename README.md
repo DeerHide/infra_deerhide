@@ -77,3 +77,16 @@ This repository contains Ansible playbooks and roles for managing a multi-host i
   - `inventories/`: Host inventory definitions
 - `scripts/`: Utility scripts for deployment and management
 - `ansible-vars.yml`: Additional configuration variables
+
+## Image bump process
+
+Every container image in `ansible/group_vars/all/*.yml` is pinned to an exact
+version (no `:latest`); SVN is pinned by digest because only floating tags are
+published. Review and bump them monthly (first Monday):
+
+1. Read the upstream release notes and pick the new stable tag (check the Go or
+   OpenSSL version for crypto-relevant changes).
+2. Edit the version variable, add a CHANGELOG entry, open a PR.
+3. After merge, run the host playbook (or the single role) for the affected host.
+4. Keep `portainer_docker_image_version` and `portainer_agent_docker_image_version`
+   on the same release line.
