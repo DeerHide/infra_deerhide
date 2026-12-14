@@ -24,7 +24,10 @@ seaweedfs_s3_identity_name: admin
 # SeaweedFS grabs for each new collection. Disk budget is 768 GiB.
 # Ceiling: a collection reports "no free volumes left". Raise the max.
 seaweedfs_volume_max: "768"
-seaweedfs_memory_limit: "2G"
+# 2G was too tight: weed (master+volume+filer+s3, ~740 volumes) sat at the
+# cap with 1 GB swapped and the S3 gateway stalled, then served empty bodies
+# (pgBackRest repo2 WAL gaps on 2026-12-14, TEST-995).
+seaweedfs_memory_limit: "4G"
 seaweedfs_admin_memory_limit: "256M"
 
 # Velmios T2 backup targets (laelidona/velmios-openspec change
@@ -58,3 +61,22 @@ seaweedfs_backup_identities:
     buckets:
       - velmios-t2-platform-red
 seaweedfs_backup_buckets: "{{ seaweedfs_backup_identities | map(attribute='buckets') | flatten }}"
+
+# Current-version expiry for dated dumps (production-backup-strategy, owner
+# decision 2026-11-30: keep T2 backups 30 days). A version expired here
+# becomes non-current and is removed after another
+# seaweedfs_backup_retention_days, so disk is freed after about 60 days.
+# Never list pgBackRest repos (pgBackRest owns their retention), the
+# *-objects copies or pulumi-state/: age-based deletion would corrupt them
+# or drop data that is never rewritten.
+seaweedfs_backup_expiry_days: 30
+seaweedfs_backup_expiry:
+  - {bucket: velmios-t2-stg-dumps, prefix: ""}
+  - {bucket: velmios-t2-prd-dumps, prefix: ""}
+  - {bucket: velmios-t2-platform-green, prefix: ""}
+  - {bucket: velmios-t2-platform-red, prefix: vault/}
+  - {bucket: velmios-t2-platform-red, prefix: sealed-secrets/}
+  - {bucket: velmios-t2-platform-red, prefix: seaweedfs/}
+  - {bucket: velmios-t2-platform-red, prefix: harbor-db/}
+  - {bucket: velmios-t2-platform-red, prefix: talos-etcd/}
+seaweedfs_worker_memory_limit: "256M"

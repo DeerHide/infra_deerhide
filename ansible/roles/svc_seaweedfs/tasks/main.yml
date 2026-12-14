@@ -154,6 +154,7 @@
 # T2 backup buckets. Runs from the controller against the public S3 endpoint
 # with the vaulted admin key, so the admin key never lands on a cluster.
 - name: Wait for SeaweedFS S3
+  tags: [seaweedfs_lifecycle]
   ansible.builtin.uri:
     url: "{{ seaweedfs_backup_endpoint }}/"
     status_code: [200, 403]
@@ -186,6 +187,7 @@
   no_log: true
 
 - name: Expire non-current T2 backup versions
+  tags: [seaweedfs_lifecycle]
   community.aws.s3_lifecycle:
     name: "{{ item }}"
     endpoint_url: "{{ seaweedfs_backup_endpoint }}"
@@ -201,3 +203,57 @@
   delegate_to: localhost
   become: false
   no_log: true
+
+- name: Expire current T2 dump versions
+  tags: [seaweedfs_lifecycle]
+  community.aws.s3_lifecycle:
+    name: "{{ item.bucket }}"
+    endpoint_url: "{{ seaweedfs_backup_endpoint }}"
+    access_key: "{{ deerhide_seaweedfs_s3_access_key }}"
+    secret_key: "{{ deerhide_seaweedfs_s3_secret_key }}"
+    region: us-east-1
+    rule_id: "expire-{{ item.prefix | regex_replace('/$', '') | default('all', true) }}"
+    prefix: "{{ item.prefix }}"
+    status: enabled
+    expiration_days: "{{ seaweedfs_backup_expiry_days }}"
+    state: present
+  loop: "{{ seaweedfs_backup_expiry }}"
+  loop_control:
+    label: "{{ item.bucket }}/{{ item.prefix }}"
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+# Lifecycle rules are only applied by a plugin worker serving the
+# s3_lifecycle job type; without it nothing expires. The admin accepts
+# unauthenticated workers only from localhost (no jwt.filer_signing.key),
+# so the worker shares the admin container's network namespace and is
+# recreated with it. Its own tag lets `--tags seaweedfs_lifecycle` add it
+# without recreating the server.
+- name: Create SeaweedFS lifecycle worker directory
+  tags: [seaweedfs_lifecycle]
+  ansible.builtin.file:
+    name: "{{ seaweedfs_admin_data_dir }}/worker"
+    state: directory
+    mode: "700"
+  become: true
+
+- name: Create SeaweedFS lifecycle worker container
+  tags: [seaweedfs_lifecycle]
+  community.docker.docker_container:
+    name: svc_seaweedfs_worker
+    image: "{{ seaweedfs_docker_image_name }}:{{ seaweedfs_docker_image_version }}"
+    state: started
+    restart_policy: always
+    recreate: true
+    network_mode: container:svc_seaweedfs_admin
+    memory: "{{ seaweedfs_worker_memory_limit }}"
+    command:
+      - worker
+      - -admin=localhost:{{ seaweedfs_admin_port }}
+      - -jobType=s3_lifecycle
+      - -workingDir=/data
+    volumes:
+      - "{{ seaweedfs_admin_data_dir }}/worker:/data"
+    log_driver: json-file
+  become: true
