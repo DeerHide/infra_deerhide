@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- The CoreDNS etcd client key on melissa is no longer world-readable
+  (TEST-1008). The svc_coredns role no longer runs a recursive `chmod 777` on
+  its data dir. The TLS dir (0750), the etcd client key (0600), the cert and
+  the CA (0644) are now owned by `coredns_container_uid` (65532), the nonroot
+  uid the CoreDNS image runs as, and the container user is set explicitly.
+
 ### Changed
 
 - melissa etcd upgraded from `v3.5.15` to `v3.5.36` (TEST-511), built with

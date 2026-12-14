@@ -25,6 +25,10 @@ coredns_listen_ip: "{{ etcd_advertise_ip }}"
 # The svc_coredns container mounts {{ coredns_data_dir }} -> /etc/coredns
 # (read-only). The etcd plugin reads its mTLS bundle from /etc/coredns/tls.
 coredns_tls_dir: "{{ coredns_data_dir }}/tls"
+# uid:gid the coredns/coredns image runs as (nonroot). The TLS dir and the
+# etcd client cert/key are owned by it so they need not be world-readable
+# (TEST-1008). The container user is set explicitly to the same value.
+coredns_container_uid: 65532
 coredns_etcd_tls_cert_in_container: "/etc/coredns/tls/coredns-client.pem"
 coredns_etcd_tls_key_in_container: "/etc/coredns/tls/coredns-client-key.pem"
 coredns_etcd_tls_ca_in_container: "/etc/coredns/tls/etcd-ca.pem"
