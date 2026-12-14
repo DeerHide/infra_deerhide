@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- melissa etcd upgraded from `v3.5.15` to `v3.5.36` (TEST-511), built with
+  Go 1.26 so the :2379 mTLS listener negotiates the post-quantum hybrid
+  group X25519MLKEM768. CoreDNS image pinned to `1.15.0` instead of
+  `latest`. See `docs/CORE_DNS_AND_ETCD.md` for upgrade and rollback steps.
 - Pin every remaining `:latest` container image in `ansible/group_vars` to an
   exact version (TEST-523): MinIO, Dex, Portainer CE and agent, otel-lgtm,
   Alloy, HAProxy, httpd, netboot.xyz and TeamSpeak by tag, SVN by arm64 image
