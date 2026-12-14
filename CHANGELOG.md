@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Bunryl `svc_seaweedfs` memory limit raised from 2G to 4G (TEST-995). At
+  2G the weed server swapped and stalled, and the S3 gateway then returned
+  empty bodies and HTTP 500s. pgBackRest repo2 lost WAL on all five Velmios
+  clusters on 2026-12-14. Applying recreates the container: take a repo2
+  differential backup on each cluster afterwards.
 - Close the unauthenticated Traefik API (TEST-521): `api.insecure` is now
   false, port 8080 is no longer published, and the dashboard router on
   websecure is removed because the repo has no auth middleware or credential
