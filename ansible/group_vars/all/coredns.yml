@@ -8,7 +8,9 @@
 coredns_data_dir_name: svc_coredns_data
 coredns_data_dir: "{{ docker_volumes_dir }}/{{ coredns_data_dir_name }}"
 coredns_docker_image_name: coredns/coredns
-coredns_docker_image_version: latest
+# Pinned (TEST-511) to the release that `latest` pointed at on 2026-12-06
+# (same manifest digest as 1.15.0). Docker Hub tags have no "v" prefix.
+coredns_docker_image_version: "1.15.0"
 coredns_docker_volume_name: svc_coredns_data_volume
 coredns_ip: 172.16.20.53
 
@@ -23,6 +25,10 @@ coredns_listen_ip: "{{ etcd_advertise_ip }}"
 # The svc_coredns container mounts {{ coredns_data_dir }} -> /etc/coredns
 # (read-only). The etcd plugin reads its mTLS bundle from /etc/coredns/tls.
 coredns_tls_dir: "{{ coredns_data_dir }}/tls"
+# uid:gid the coredns/coredns image runs as (nonroot). The TLS dir and the
+# etcd client cert/key are owned by it so they need not be world-readable
+# (TEST-1008). The container user is set explicitly to the same value.
+coredns_container_uid: 65532
 coredns_etcd_tls_cert_in_container: "/etc/coredns/tls/coredns-client.pem"
 coredns_etcd_tls_key_in_container: "/etc/coredns/tls/coredns-client-key.pem"
 coredns_etcd_tls_ca_in_container: "/etc/coredns/tls/etcd-ca.pem"
@@ -40,7 +46,11 @@ etcd_data_dir: "{{ docker_volumes_dir }}/{{ etcd_data_dir_name }}"
 etcd_tls_dir_name: svc_etcd_tls
 etcd_tls_dir: "{{ docker_volumes_dir }}/{{ etcd_tls_dir_name }}"
 etcd_docker_image_name: "quay.io/coreos/etcd"
-etcd_docker_image_version: "v3.5.15"
+# Pinned (TEST-511). v3.5.36 is built with Go 1.26.11 (go.mod / .go-version at
+# the tag); Go >= 1.24 enables the X25519MLKEM768 TLS group by default.
+# v3.5.24 was the first 3.5.x built with Go >= 1.24. Stay on 3.5.x: it is a
+# same-minor patch upgrade from v3.5.15, no 3.6 migration needed.
+etcd_docker_image_version: "v3.5.36"
 etcd_advertise_ip: "192.168.60.188"
 etcd_client_port: 2379
 etcd_peer_port: 2380

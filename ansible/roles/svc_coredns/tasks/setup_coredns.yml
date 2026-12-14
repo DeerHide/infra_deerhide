@@ -16,8 +16,7 @@
   ansible.builtin.file:
     name: "{{ coredns_data_dir }}"
     state: directory
-    mode: "777"
-    recurse: true
+    mode: "0755"
   become: true
 
 - name: Render Corefile from template
@@ -49,6 +48,7 @@
     state: started
     restart_policy: always
     command: --conf /etc/coredns/Corefile
+    user: "{{ coredns_container_uid }}:{{ coredns_container_uid }}"
     read_only: true
     ports:
       - "{{ coredns_listen_ip }}:53:53/udp"

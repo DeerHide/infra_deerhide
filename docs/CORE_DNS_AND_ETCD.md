@@ -4,8 +4,8 @@ Melissa runs three coupled containers managed by the `svc_coredns` role:
 
 | Container    | Image                       | Role                                                      |
 | ------------ | --------------------------- | --------------------------------------------------------- |
-| `svc_etcd`   | `quay.io/coreos/etcd:v3.5.x` | Single-node etcd v3 datastore, mTLS-only client listener |
-| `svc_coredns`| `coredns/coredns:latest`    | LAN resolver. `velmios.io` zone is backed by `svc_etcd`   |
+| `svc_etcd`   | `quay.io/coreos/etcd:v3.5.36` | Single-node etcd v3 datastore, mTLS-only client listener |
+| `svc_coredns`| `coredns/coredns:1.15.0`    | LAN resolver. `velmios.io` zone is backed by `svc_etcd`   |
 
 ```
                                 +-------------------------+
@@ -110,3 +110,51 @@ rm -rf tmp/etcd-pki
 
 To rotate the CA, delete the whole `tmp/etcd-pki/` directory, regenerate
 everything, and re-vault / re-seal all five entries on each side.
+
+## Upgrading etcd / CoreDNS (post-quantum TLS)
+
+Versions are pinned in `ansible/group_vars/all/coredns.yml`
+(`etcd_docker_image_version`, `coredns_docker_image_version`). etcd must be
+built with Go >= 1.24 for the listener to negotiate `X25519MLKEM768`.
+Stay on the latest 3.5.x patch; 3.6 is a separate, deliberate upgrade
+(3.5 -> latest 3.5.x -> 3.6, never skip minors).
+
+### Pre-upgrade snapshot
+
+```bash
+ssh melissa
+docker exec svc_etcd etcdctl --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/etcd/tls/etcd-ca.pem \
+  --cert=/etc/etcd/tls/etcd-server.pem --key=/etc/etcd/tls/etcd-server-key.pem \
+  snapshot save /etcd-data/pre-upgrade.db
+docker exec svc_etcd etcdutl snapshot status /etcd-data/pre-upgrade.db -w table
+sudo cp -a <etcd_data_dir>/pre-upgrade.db ~/etcd-pre-upgrade-$(date +%F).db
+docker inspect --format '{{.Config.Image}} {{.Image}}' svc_etcd svc_coredns   # record old images
+```
+
+### Upgrade
+
+```bash
+cd ansible && ansible-playbook melissa-playbook.yml --limit melissa --check --diff
+ansible-playbook melissa-playbook.yml            # recreates svc_etcd, then svc_coredns
+```
+
+### Verify
+
+```bash
+# expect: Negotiated TLS1.3 group: X25519MLKEM768
+openssl s_client -brief -connect 192.168.60.188:2379 -groups X25519MLKEM768 </dev/null
+# classical clients must still work
+openssl s_client -brief -connect 192.168.60.188:2379 -groups X25519 </dev/null
+dig @192.168.60.188 www.velmios.io +short
+```
+
+Then confirm external-dns on red and green still syncs (no etcd errors in
+`kubectl -n external-dns logs deploy/external-dns`).
+
+### Rollback
+
+Revert the two version pins, re-run the playbook. The data dir is
+forward-compatible within 3.5.x, so no restore is normally needed; if
+`/etcd-data` is damaged, stop `svc_etcd`, move the data dir aside and run
+`etcdutl snapshot restore` from the snapshot above.
