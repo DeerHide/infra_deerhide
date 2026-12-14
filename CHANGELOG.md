@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- melissa etcd upgraded from `v3.5.15` to `v3.5.36` (TEST-511), built with
+  Go 1.26 so the :2379 mTLS listener negotiates the post-quantum hybrid
+  group X25519MLKEM768. CoreDNS image pinned to `1.15.0` instead of
+  `latest`. See `docs/CORE_DNS_AND_ETCD.md` for upgrade and rollback steps.
 - etcd PKI script (TEST-518): CA now ECDSA P-256 valid 1095 days (was
   RSA-4096, 3650); leaves are ECDSA P-256 without `keyEncipherment`.
   `scripts/gen_etcd_pki.sh` gains `ROTATE=leaves|ca` modes (CA rotation keeps
