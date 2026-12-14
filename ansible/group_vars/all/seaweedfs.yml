@@ -24,7 +24,10 @@ seaweedfs_s3_identity_name: admin
 # SeaweedFS grabs for each new collection. Disk budget is 768 GiB.
 # Ceiling: a collection reports "no free volumes left". Raise the max.
 seaweedfs_volume_max: "768"
-seaweedfs_memory_limit: "2G"
+# 2G was too tight: weed (master+volume+filer+s3, ~740 volumes) sat at the
+# cap with 1 GB swapped and the S3 gateway stalled, then served empty bodies
+# (pgBackRest repo2 WAL gaps on 2026-12-14, TEST-995).
+seaweedfs_memory_limit: "4G"
 seaweedfs_admin_memory_limit: "256M"
 
 # Velmios T2 backup targets (laelidona/velmios-openspec change
