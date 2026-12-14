@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Bunryl `svc_seaweedfs` memory limit raised from 2G to 4G (TEST-995). At
+  2G the weed server swapped and stalled, and the S3 gateway then returned
+  empty bodies and HTTP 500s. pgBackRest repo2 lost WAL on all five Velmios
+  clusters on 2026-12-14. Applying recreates the container: take a repo2
+  differential backup on each cluster afterwards.
 - Pin Traefik to the exact tag 3.7.20 (TEST-512) instead of the floating 3.7
   minor, so hosts cannot drift. giustina was measured on 3.0.4, which does not
   negotiate hybrid ML-KEM; bunryl ran 3.7.17 and marlene 3.7.1.
