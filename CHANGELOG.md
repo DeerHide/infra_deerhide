@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   group X25519MLKEM768. CoreDNS image pinned to `1.15.0` instead of
   `latest`. See `docs/CORE_DNS_AND_ETCD.md` for upgrade and rollback steps.
 
+### Security
+
+- Ansible now verifies SSH host keys (TEST-522). `host_key_checking` is on,
+  `StrictHostKeyChecking=yes`, and `UserKnownHostsFile` points at the new
+  committed `ansible/known_hosts` (ssh-keyscan of the nine managed hosts).
+  A changed host key fails closed.
+
 ### Fixed
 
 - Bunryl `svc_seaweedfs` memory limit raised from 2G to 4G (TEST-995). At
