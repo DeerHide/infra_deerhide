@@ -44,8 +44,8 @@
   ansible.builtin.file:
     path: "{{ coredns_tls_dir }}"
     state: directory
-    owner: "deerhide-operator"
-    group: "docker"
+    owner: "{{ coredns_container_uid }}"
+    group: "{{ coredns_container_uid }}"
     mode: "0750"
   become: true
 
@@ -80,8 +80,8 @@
   ansible.builtin.copy:
     content: "{{ etcd_ca_pem }}"
     dest: "{{ coredns_tls_dir }}/etcd-ca.pem"
-    owner: "deerhide-operator"
-    group: "docker"
+    owner: "{{ coredns_container_uid }}"
+    group: "{{ coredns_container_uid }}"
     mode: "0644"
   become: true
 
@@ -89,8 +89,8 @@
   ansible.builtin.copy:
     content: "{{ coredns_etcd_client_pem }}"
     dest: "{{ coredns_tls_dir }}/coredns-client.pem"
-    owner: "deerhide-operator"
-    group: "docker"
+    owner: "{{ coredns_container_uid }}"
+    group: "{{ coredns_container_uid }}"
     mode: "0644"
   become: true
 
@@ -98,7 +98,7 @@
   ansible.builtin.copy:
     content: "{{ coredns_etcd_client_key }}"
     dest: "{{ coredns_tls_dir }}/coredns-client-key.pem"
-    owner: "deerhide-operator"
-    group: "docker"
+    owner: "{{ coredns_container_uid }}"
+    group: "{{ coredns_container_uid }}"
     mode: "0600"
   become: true
