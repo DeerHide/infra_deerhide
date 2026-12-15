@@ -73,7 +73,6 @@
     ports:
       - "80:80"
       - "443:443"
-      - "8080:8080"
     # Required so Traefik's Docker provider can route to containers that
     # use network_mode: host (e.g. svc_netboot_xyz). In v3 Traefik looks
     # up `host.docker.internal` to reach the host network namespace.
@@ -86,18 +85,4 @@
       - "{{ traefik_data_dir }}/dynamic:/etc/traefik/dynamic"
     env:
       CF_DNS_API_TOKEN: "{{ cloudflare_api_token_letsencrypt_deerhide_zone }}"
-    labels:
-      traefik.enable: "true"
-      # Router HTTPS (websecure)
-      traefik.http.routers.svc_traefik.rule: "Host(`{{ traefik_host }}`)"
-      traefik.http.routers.svc_traefik.entrypoints: "websecure"
-      traefik.http.routers.svc_traefik.tls: "true"
-      traefik.http.routers.svc_traefik.tls.certresolver: "cloudflare"
-      traefik.http.routers.svc_traefik.service: "svc_traefik_service"
-      traefik.http.services.svc_traefik_service.loadbalancer.server.port: "8080"
-      # Router HTTP (web) → redirection HTTPS
-      traefik.http.routers.svc_traefik_http.rule: "Host(`{{ traefik_host }}`)"
-      traefik.http.routers.svc_traefik_http.entrypoints: "web"
-      traefik.http.routers.svc_traefik_http.middlewares: "redirect-to-https"
-      traefik.http.middlewares.redirect-to-https.redirectscheme.scheme: "https"
   become: true

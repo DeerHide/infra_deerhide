@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pin Traefik to the exact tag 3.7.20 (TEST-512) instead of the floating 3.7
   minor, so hosts cannot drift. giustina was measured on 3.0.4, which does not
   negotiate hybrid ML-KEM; bunryl ran 3.7.17 and marlene 3.7.1.
+- Close the unauthenticated Traefik API (TEST-521): `api.insecure` is now
+  false, port 8080 is no longer published, and the dashboard router on
+  websecure is removed because the repo has no auth middleware or credential
+  source to protect it with.
 - LAN CoreDNS on melissa now forwards the `velmios.io` apex upstream
   (TEST-500). The etcd plugin answered the apex with every internal LB IP
   published under the zone, so `https://velmios.io` failed on the LAN while
