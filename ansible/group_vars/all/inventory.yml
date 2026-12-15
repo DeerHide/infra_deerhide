@@ -6,5 +6,5 @@
 # Inventory variables for all hosts
 ansible_user: deerhide-operator
 ansible_port: 22
-ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
+ansible_ssh_common_args: "-o StrictHostKeyChecking=yes -o UserKnownHostsFile=ansible/known_hosts"
 ansible_python_interpreter: /usr/bin/python3

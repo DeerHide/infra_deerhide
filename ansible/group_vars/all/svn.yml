@@ -7,5 +7,7 @@
 svn_data_dir_name: svc_svn_data
 svn_data_dir: "{{ docker_volumes_dir }}/{{ svn_data_dir_name }}"
 svn_docker_image_name: ghcr.io/deerhide/svn_server_docker
-svn_docker_image_version: latest-arm64
+# Only floating tags are published (latest, latest-arm64, latest-amd64), so pin the
+# arm64 manifest by digest. Re-resolve with: docker buildx imagetools inspect <image>:latest-arm64
+svn_docker_image_digest: "sha256:047bb79e024fb37d9cfe0a5b7b951cca65c667c9505e0c7b0bda4290f4b4ee68"
 svn_docker_volume_name: svc_svn_data_volume

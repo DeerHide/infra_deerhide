@@ -7,7 +7,7 @@
 lgtm_data_dir_name: svc_lgtm_data
 lgtm_data_dir: "{{ docker_volumes_dir }}/{{ lgtm_data_dir_name }}"
 lgtm_docker_image_name: grafana/otel-lgtm
-lgtm_docker_image_version: latest
+lgtm_docker_image_version: 0.42.0
 lgtm_docker_volume_name: svc_lgtm_data_volume
 lgtm_grafana_port: "3000"
 lgtm_tempo_grpc_port: "4317"

@@ -18,8 +18,7 @@ if [[ -f "./tmp/github_deploy_key.pub" ]]; then
 fi
 
 ssh-keygen \
-  -t rsa \
-  -b 4096 \
+  -t ed25519 \
   -C "melissa@deerhide.run" \
   -f ./tmp/github_deploy_key \
   -N ""
