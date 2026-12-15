@@ -26,6 +26,7 @@
     dest: "{{ traefik_data_dir }}/traefik.yml"
     mode: "600"
   become: true
+  register: svc_traefik_static_config
 
 - name: Create docker_volume for Traefik data
   community.docker.docker_volume:
@@ -73,6 +74,11 @@
     ports:
       - "80:80"
       - "443:443"
+    # Static config (traefik.yml) is read only at startup, and a port removed
+    # from the list above must be unpublished (TEST-521: :8080 stayed open).
+    comparisons:
+      published_ports: strict
+    restart: "{{ svc_traefik_static_config is changed }}"
     # Required so Traefik's Docker provider can route to containers that
     # use network_mode: host (e.g. svc_netboot_xyz). In v3 Traefik looks
     # up `host.docker.internal` to reach the host network namespace.
