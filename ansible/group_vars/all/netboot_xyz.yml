@@ -8,7 +8,7 @@ netboot_xyz_data_dir: "{{ docker_volumes_dir }}/{{ netboot_xyz_data_dir_name }}"
 netboot_xyz_assets_dir_name: svc_netboot_xyz_assets
 netboot_xyz_assets_dir: "{{ docker_volumes_dir }}/{{ netboot_xyz_assets_dir_name }}"
 netboot_xyz_docker_image_name: docker.io/netbootxyz/netbootxyz
-netboot_xyz_docker_image_version: latest
+netboot_xyz_docker_image_version: 0.7.6-nbxyz23
 netboot_xyz_docker_container_name: svc_netboot_xyz
 netboot_xyz_webapp_port: "3000"
 # Assets nginx must not collide with Traefik (which binds host :80) now

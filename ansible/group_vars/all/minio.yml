@@ -5,5 +5,6 @@
 minio_data_dir_name: svc_minio_data
 minio_data_dir: "{{ docker_volumes_dir }}/{{ minio_data_dir_name }}"
 minio_docker_image_name: minio/minio
-minio_docker_image_version: latest
+# Last tag published on Docker Hub (the minio/minio repo no longer serves new tags).
+minio_docker_image_version: RELEASE.2025-09-07T16-13-09Z
 minio_docker_volume_name: svc_minio_data_volume

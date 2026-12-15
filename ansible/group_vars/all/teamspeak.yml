@@ -7,5 +7,5 @@
 teamspeak_data_dir_name: svc_teamspeak_data
 teamspeak_data_dir: "{{ docker_volumes_dir }}/{{ teamspeak_data_dir_name }}"
 teamspeak_docker_image_name: teamspeaksystems/teamspeak6-server
-teamspeak_docker_image_version: latest
+teamspeak_docker_image_version: 6.0.0-beta14
 teamspeak_docker_volume_name: svc_teamspeak_data_volume
