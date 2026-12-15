@@ -7,18 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Traefik role now recreates the container when a published port is removed
+  and restarts it when `traefik.yml` changes (TEST-521). Without this, the
+  TEST-521 change left the unauthenticated API on :8080 published and running
+  on every host.
+
+### Security
+
+- The CoreDNS etcd client key on melissa is no longer world-readable
+  (TEST-1008). The svc_coredns role no longer runs a recursive `chmod 777` on
+  its data dir. The TLS dir (0750), the etcd client key (0600), the cert and
+  the CA (0644) are now owned by `coredns_container_uid` (65532), the nonroot
+  uid the CoreDNS image runs as, and the container user is set explicitly.
+
 ### Changed
 
 - melissa etcd upgraded from `v3.5.15` to `v3.5.36` (TEST-511), built with
   Go 1.26 so the :2379 mTLS listener negotiates the post-quantum hybrid
   group X25519MLKEM768. CoreDNS image pinned to `1.15.0` instead of
   `latest`. See `docs/CORE_DNS_AND_ETCD.md` for upgrade and rollback steps.
+- Traefik ACME resolver `cloudflare` now requests EC256 certificates
+  (TEST-520) instead of the default RSA-4096. Existing certificates in
+  acme.json are replaced only at renewal or after acme.json is cleared.
 - Pin every remaining `:latest` container image in `ansible/group_vars` to an
   exact version (TEST-523): MinIO, Dex, Portainer CE and agent, otel-lgtm,
   Alloy, HAProxy, httpd, netboot.xyz and TeamSpeak by tag, SVN by arm64 image
   digest (only floating tags are published). The Portainer agent tag is now a
   variable (`portainer_agent_docker_image_version`). Traefik and CoreDNS/etcd
   are owned by other tickets. See README, section Image bump process.
+
+### Security
+
+- Ansible now verifies SSH host keys (TEST-522). `host_key_checking` is on,
+  `StrictHostKeyChecking=yes`, and `UserKnownHostsFile` points at the new
+  committed `ansible/known_hosts` (ssh-keyscan of the nine managed hosts).
+  A changed host key fails closed.
 
 ### Fixed
 
@@ -27,6 +52,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   empty bodies and HTTP 500s. pgBackRest repo2 lost WAL on all five Velmios
   clusters on 2026-12-14. Applying recreates the container: take a repo2
   differential backup on each cluster afterwards.
+- Pin Traefik to the exact tag 3.7.20 (TEST-512) instead of the floating 3.7
+  minor, so hosts cannot drift. giustina was measured on 3.0.4, which does not
+  negotiate hybrid ML-KEM; bunryl ran 3.7.17 and marlene 3.7.1.
+- Close the unauthenticated Traefik API (TEST-521): `api.insecure` is now
+  false, port 8080 is no longer published, and the dashboard router on
+  websecure is removed because the repo has no auth middleware or credential
+  source to protect it with.
 - LAN CoreDNS on melissa now forwards the `velmios.io` apex upstream
   (TEST-500). The etcd plugin answered the apex with every internal LB IP
   published under the zone, so `https://velmios.io` failed on the LAN while
