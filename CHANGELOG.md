@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Traefik role now recreates the container when a published port is removed
+  and restarts it when `traefik.yml` changes (TEST-521). Without this, the
+  TEST-521 change left the unauthenticated API on :8080 published and running
+  on every host.
+
 ### Security
 
 - The CoreDNS etcd client key on melissa is no longer world-readable
