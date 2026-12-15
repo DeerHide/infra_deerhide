@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Go 1.26 so the :2379 mTLS listener negotiates the post-quantum hybrid
   group X25519MLKEM768. CoreDNS image pinned to `1.15.0` instead of
   `latest`. See `docs/CORE_DNS_AND_ETCD.md` for upgrade and rollback steps.
+- Traefik ACME resolver `cloudflare` now requests EC256 certificates
+  (TEST-520) instead of the default RSA-4096. Existing certificates in
+  acme.json are replaced only at renewal or after acme.json is cleared.
 
 ### Security
 
