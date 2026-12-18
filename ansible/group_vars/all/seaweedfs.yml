@@ -23,7 +23,10 @@ seaweedfs_s3_identity_name: admin
 # 768 covers the green+red staging copy (~293 GiB) plus the 7 volumes
 # SeaweedFS grabs for each new collection. Disk budget is 768 GiB.
 # Ceiling: a collection reports "no free volumes left". Raise the max.
-seaweedfs_volume_max: "768"
+# 768 ran out on 2026-12-18 (T2 platform-red writes failed for ~16h, repo2
+# WAL gaps on red) with ~584 GB stored and 1.5 TB still free (TEST-1040).
+# 1280 leaves ~1 TB of the disk unbudgeted; T2 adds ~3 volumes a day.
+seaweedfs_volume_max: "1280"
 # 2G was too tight: weed (master+volume+filer+s3, ~740 volumes) sat at the
 # cap with 1 GB swapped and the S3 gateway stalled, then served empty bodies
 # (pgBackRest repo2 WAL gaps on 2026-12-14, TEST-995).

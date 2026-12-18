@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- SeaweedFS on bunryl allows 1280 volumes instead of 768 (TEST-1040). All 768
+  slots were in use, so T2 writes to `velmios-t2-platform-red` failed and red
+  backups and pgBackRest repo2 WAL archiving stopped.
 - Traefik role now recreates the container when a published port is removed
   and restarts it when `traefik.yml` changes (TEST-521). Without this, the
   TEST-521 change left the unauthenticated API on :8080 published and running
