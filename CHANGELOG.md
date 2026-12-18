@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- SeaweedFS on bunryl serves Prometheus metrics on port 9324, routed by
+  Traefik at `https://seaweedfs.bunryl.deerhide.run/metrics` only, so Velmios
+  red can alert on free volume slots (TEST-1040).
+
 ### Fixed
 
 - SeaweedFS on bunryl allows 1280 volumes instead of 768 (TEST-1040). All 768

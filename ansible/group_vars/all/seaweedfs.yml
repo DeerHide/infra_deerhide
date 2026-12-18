@@ -14,6 +14,8 @@ seaweedfs_config_dir_name: svc_seaweedfs_config
 seaweedfs_config_dir: "{{ docker_volumes_dir }}/{{ seaweedfs_config_dir_name }}"
 
 seaweedfs_s3_port: 8333
+# Prometheus metrics (master+volume+filer+s3), served at https://<seaweedfs_host>/metrics.
+seaweedfs_metrics_port: 9324
 seaweedfs_admin_port: 12535
 seaweedfs_admin_user: admin
 seaweedfs_s3_identity_name: admin
