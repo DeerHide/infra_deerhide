@@ -1,0 +1,16 @@
+---
+# code: language=ansible
+# Path: ansible/group_vars/all/dns.yml
+# This file contains the variables for the DNS hostnames
+
+# Variables for the DNS Services hostnames
+traefik_host: "traefik.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+alloy_host: "alloy.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+lgtm_host: "grafana.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+minio_host: "minio.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+minio_console_host: "console-minio.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+netboot_xyz_host: "netboot.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+netboot_xyz_assets_host: "assets-netboot.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+seaweedfs_host: "seaweedfs.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+seaweedfs_s3_host: "s3.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
+seaweedfs_admin_host: "console-seaweedfs.{{ inventory_hostname }}.{{ site_id }}.deerhide.run"
