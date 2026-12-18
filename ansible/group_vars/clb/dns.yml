@@ -1,0 +1,33 @@
+---
+# code: language=ansible
+# Path: ansible/group_vars/clb/dns.yml
+# This file contains the variables for the CLB site DNS hostnames
+
+# Variables for the DNS uniques services hostnames (*Remove the comment if servers have services)
+# Hosted on Bunryl's server
+# This server contain only services from the list above*
+
+# Hosted on Melissa's server
+# This server contain only services from the list above*
+
+# Hosted on Claudia's server
+# This server contain only services from the list above*
+
+# Hosted on Helene's server
+# This server contain only services from the list above*
+
+# Hosted on Giustina's server
+portainer_host: "portainer.{{ site_id }}.deerhide.run"
+dex_host: "dex.{{ site_id }}.deerhide.run"
+
+# Hosted on Marion's server
+# This server contain only services from the list above*
+
+# Hosted on Elise's server
+# This server contain only services from the list above*
+
+# Hosted on Sibylle's server
+# This server contain only services from the list above*
+
+# Hosted on Marlene's server
+# This server contain only services from the list above*

@@ -1,0 +1,7 @@
+---
+# code: language=ansible
+# Path: ansible/group_vars/clb/main.yml
+# This file contains the variables for the CLB site
+
+# Variables for the site id
+site_id: "clb"
