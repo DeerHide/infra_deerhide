@@ -82,6 +82,7 @@
       - -s3.port.lance=0
       - -volume.index=leveldb
       - -volume.max={{ seaweedfs_volume_max }}
+      - -metricsPort={{ seaweedfs_metrics_port }}
       - -ip.bind=0.0.0.0
     volumes:
       - "{{ seaweedfs_data_dir }}:/data"
@@ -97,6 +98,14 @@
       traefik.http.routers.svc_seaweedfs_s3.service: "svc_seaweedfs_service"
       traefik.http.routers.svc_seaweedfs_s3.tls: "true"
       traefik.http.routers.svc_seaweedfs_s3.tls.certresolver: "cloudflare"
+      # Read-only Prometheus metrics for the free-volume-slot alert (red
+      # Alloy scrapes it). Only the exact path; the master API stays private.
+      traefik.http.routers.svc_seaweedfs_metrics.rule: "Host(`{{ seaweedfs_host }}`) && Path(`/metrics`)"
+      traefik.http.routers.svc_seaweedfs_metrics.service: "svc_seaweedfs_metrics_service"
+      traefik.http.routers.svc_seaweedfs_metrics.priority: "100"
+      traefik.http.routers.svc_seaweedfs_metrics.tls: "true"
+      traefik.http.routers.svc_seaweedfs_metrics.tls.certresolver: "cloudflare"
+      traefik.http.services.svc_seaweedfs_metrics_service.loadbalancer.server.port: "{{ seaweedfs_metrics_port | string }}"
     log_driver: json-file
   become: true
   register: svc_seaweedfs_server
